@@ -47,8 +47,9 @@ export function shuffle<T>(arr: T[]): T[] {
   return a;
 }
 
-function pickWrongOptions(correct: string, pool: string[], count: number): string[] {
-  const filtered = pool.filter(x => x !== correct);
+function pickWrongOptions(correct: string, pool: string[], count: number, exclude: string[] = []): string[] {
+  // Dedupe: some capitals are shared (Chandigarh), which would otherwise repeat as options
+  const filtered = [...new Set(pool)].filter(x => x !== correct && !exclude.includes(x));
   return shuffle(filtered).slice(0, count);
 }
 
@@ -122,7 +123,9 @@ export function buildQuestion(place: Place, type: QuestionType): Question {
           ? INDIA_DATA.map(p => p.name)
           : AMERICAS_DATA.map(p => p.name);
 
-      const wrongs = pickWrongOptions(place.name, sameRegionPool, 3);
+      // Places sharing this capital (e.g. Punjab/Haryana/Chandigarh) would also be right answers
+      const alsoCorrect = ALL_DATA.filter(p => p.capital === place.capital).map(p => p.name);
+      const wrongs = pickWrongOptions(place.name, sameRegionPool, 3, alsoCorrect);
       const options = shuffle([place.name, ...wrongs]);
       return {
         id: `${place.id}-plc`,
