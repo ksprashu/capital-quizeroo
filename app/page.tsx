@@ -21,15 +21,25 @@ const ROUND_SIZE = ALL_DATA.length;
 type GamePhase = "idle" | "question" | "feedback";
 
 export default function QuizPage() {
-  const [state, setState] = useState<QuizState>(() => loadState());
+  // Start from the same fresh state the server prerenders, then restore saved
+  // progress after mount so hydration matches.
+  const [state, setState] = useState<QuizState>(initQuizState);
+  const [restored, setRestored] = useState(false);
   const [phase, setPhase] = useState<GamePhase>("idle");
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [encouragement, setEncouragement] = useState<string>("");
 
-  // Save state whenever it changes
   useEffect(() => {
-    if (state) saveState(state);
-  }, [state]);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-off restore from localStorage after hydration
+    setState(loadState());
+    setRestored(true);
+  }, []);
+
+  // Save state whenever it changes, but not before the restore above has run,
+  // or the fresh initial state would overwrite saved progress.
+  useEffect(() => {
+    if (restored) saveState(state);
+  }, [state, restored]);
 
   const startOrContinue = useCallback(() => {
     const { state: newState } = getNextQuestion(state);
@@ -64,10 +74,6 @@ export default function QuizPage() {
     setPhase("idle");
     setFeedback(null);
   }, []);
-
-  if (!state) {
-    return null;
-  }
 
   const question = state.currentQuestion;
   const accuracy = getAccuracyLabel(state.correctCount, state.totalAsked);
@@ -133,6 +139,7 @@ export default function QuizPage() {
           <IdleCard
             totalAsked={state.totalAsked}
             score={state.score}
+            ready={restored}
             onStart={startOrContinue}
           />
         )}
@@ -195,10 +202,12 @@ function ScoreBadge({
 function IdleCard({
   totalAsked,
   score,
+  ready,
   onStart,
 }: {
   totalAsked: number;
   score: number;
+  ready: boolean;
   onStart: () => void;
 }) {
   return (
@@ -217,7 +226,8 @@ function IdleCard({
       </p>
       <button
         onClick={onStart}
-        className="px-8 py-3 bg-indigo-600 text-white rounded-xl text-lg font-semibold hover:bg-indigo-700 active:scale-95 transition-all shadow-md"
+        disabled={!ready}
+        className="px-8 py-3 disabled:opacity-50 bg-indigo-600 text-white rounded-xl text-lg font-semibold hover:bg-indigo-700 active:scale-95 transition-all shadow-md"
       >
         {totalAsked === 0 ? "Start Quiz! 🚀" : "Continue →"}
       </button>
@@ -241,9 +251,12 @@ function QuestionCard({
         <span className={`text-xs font-semibold px-3 py-1 rounded-full ${categoryBadge.cls}`}>
           {categoryBadge.icon} {categoryBadge.label}
         </span>
-        <span className="text-xs text-gray-400 bg-gray-100 px-3 py-1 rounded-full">
-          {getTypeLabel(question.place.type)}
-        </span>
+        {/* The type label is the answer for classification questions, so only show it on the others */}
+        {question.type !== "state_or_ut" && question.type !== "north_or_south" && (
+          <span className="text-xs text-gray-400 bg-gray-100 px-3 py-1 rounded-full">
+            {getTypeLabel(question.place.type)}
+          </span>
+        )}
       </div>
 
       {/* Prompt */}

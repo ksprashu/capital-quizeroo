@@ -74,8 +74,8 @@ export function generateQuestion(place: Place): Question {
 export function buildQuestion(place: Place, type: QuestionType): Question {
   switch (type) {
     case 'state_or_ut': {
-      const options = ['State', 'Union Territory'];
-      const correctAnswer = place.type === 'state' ? 'State' : 'Union Territory';
+      const options = [getTypeShortLabel('state'), getTypeShortLabel('union_territory')];
+      const correctAnswer = getTypeShortLabel(place.type);
       return {
         id: `${place.id}-sut`,
         type,
@@ -87,8 +87,8 @@ export function buildQuestion(place: Place, type: QuestionType): Question {
     }
 
     case 'north_or_south': {
-      const options = ['North America', 'South America'];
-      const correctAnswer = place.type === 'north_america' ? 'North America' : 'South America';
+      const options = [getTypeShortLabel('north_america'), getTypeShortLabel('south_america')];
+      const correctAnswer = getTypeShortLabel(place.type);
       return {
         id: `${place.id}-ns`,
         type,
@@ -257,4 +257,4 @@ export function getAccuracyLabel(correct: number, total: number): string {
   return `${pct}%`;
 }
 
-export { getTypeLabel, getTypeShortLabel };
+export { getTypeLabel };

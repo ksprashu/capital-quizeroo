@@ -205,14 +205,14 @@ function UploadSection({
         from textbook data. Photo storage is not wired up yet, so uploads are not saved.
       </p>
 
-      <label className="flex flex-col items-center justify-center w-full h-40 border-2 border-dashed border-indigo-300 rounded-xl cursor-pointer bg-indigo-50 hover:bg-indigo-100 transition">
+      <label className="flex flex-col items-center justify-center w-full h-40 border-2 border-dashed border-indigo-300 rounded-xl cursor-pointer bg-indigo-50 hover:bg-indigo-100 focus-within:ring-2 focus-within:ring-indigo-500 focus-within:ring-offset-2 transition">
         <div className="text-4xl mb-2">📷</div>
         <span className="text-indigo-600 font-semibold">Click to upload a photo</span>
         <span className="text-gray-400 text-xs mt-1">PNG, JPG, WEBP supported</span>
         <input
           type="file"
           accept="image/*"
-          className="hidden"
+          className="sr-only"
           onChange={onUpload}
         />
       </label>
