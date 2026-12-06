@@ -4,11 +4,13 @@ import { useCallback, useEffect, useState } from "react";
 import {
   QuizState,
   Feedback,
+  Question,
   getNextQuestion,
   submitAnswer,
   initQuizState,
   getEncouragementMessage,
   getAccuracyLabel,
+  getTypeLabel,
 } from "@/lib/quiz-engine";
 import { ALL_DATA } from "@/lib/data";
 import { loadState, saveState, clearState } from "@/lib/storage";
@@ -222,9 +224,6 @@ function IdleCard({
     </div>
   );
 }
-
-import { Question } from "@/lib/quiz-engine";
-import { getTypeLabel } from "@/lib/quiz-engine";
 
 function QuestionCard({
   question,

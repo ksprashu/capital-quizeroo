@@ -158,7 +158,8 @@ export function initQuizState(): QuizState {
 }
 
 export function getNextQuestion(state: QuizState): { state: QuizState; question: Question } {
-  let queue = [...state.roundQueue];
+  // Drop ids that no longer exist in the dataset (e.g. stale or corrupted localStorage)
+  let queue = state.roundQueue.filter(id => ALL_DATA.some(p => p.id === id));
   let roundNumber = state.roundNumber;
   let answeredInRound = state.answeredInRound;
 
@@ -169,16 +170,20 @@ export function getNextQuestion(state: QuizState): { state: QuizState; question:
     answeredInRound = 0;
   }
 
-  const placeId = queue[0];
-  const place = ALL_DATA.find(p => p.id === placeId)!;
+  const place = ALL_DATA.find(p => p.id === queue[0]);
+  if (!place) {
+    throw new Error('Quiz dataset is empty');
+  }
   const question = generateQuestion(place);
 
+  // The place stays at the head of the queue until it is answered (see submitAnswer),
+  // so a refresh mid-question re-asks it instead of skipping it for the round.
   return {
     question,
     state: {
       ...state,
       currentQuestion: question,
-      roundQueue: queue.slice(1),
+      roundQueue: queue,
       roundNumber,
       answeredInRound,
     },
@@ -201,7 +206,7 @@ export function submitAnswer(
   const newStreak = wasCorrect ? state.streak + 1 : 0;
   const bestStreak = Math.max(state.bestStreak, newStreak);
 
-  const { base, streakBonus } = calculatePoints(wasCorrect ? state.streak : 0);
+  const { base, streakBonus } = calculatePoints(wasCorrect ? newStreak : 0);
   const points = wasCorrect ? base + streakBonus : 0;
 
   const feedback: Feedback = {
@@ -220,6 +225,7 @@ export function submitAnswer(
     correctCount: wasCorrect ? state.correctCount + 1 : state.correctCount,
     streak: newStreak,
     bestStreak,
+    roundQueue: state.roundQueue.filter(id => id !== question.place.id),
     answeredInRound: state.answeredInRound + 1,
     lastFeedback: feedback,
   };

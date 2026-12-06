@@ -8,7 +8,8 @@ export function loadState(): QuizState {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return initQuizState();
     const parsed = JSON.parse(raw) as QuizState;
-    // Clear current question so a fresh one is generated on load
+    // Clear current question so a fresh one is generated on load. An unanswered
+    // place is still at the head of roundQueue, so it gets asked again.
     return { ...parsed, currentQuestion: null, lastFeedback: null };
   } catch {
     return initQuizState();

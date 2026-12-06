@@ -30,7 +30,7 @@ export default function DataPage() {
     const file = e.target.files?.[0];
     if (!file) return;
     setUploadStatus(
-      `📸 Photo "${file.name}" received. The data in this app is statically loaded from textbook information. Your upload has been noted! The quiz uses the pre-loaded dataset of ${indiaData.length + americasData.length} places.`
+      `📸 Photo "${file.name}" selected. Photos aren't saved yet: the quiz uses the pre-loaded dataset of ${indiaData.length + americasData.length} places.`
     );
     e.target.value = "";
   };
@@ -202,7 +202,7 @@ function UploadSection({
       <h2 className="text-xl font-bold text-gray-800 mb-2">📸 Upload Textbook Photos</h2>
       <p className="text-gray-500 text-sm mb-6">
         Upload photos of your textbook pages. The app already has {totalPlaces} places pre-loaded
-        from textbook data. Your photo will be stored and can be referenced for verification.
+        from textbook data. Photo storage is not wired up yet, so uploads are not saved.
       </p>
 
       <label className="flex flex-col items-center justify-center w-full h-40 border-2 border-dashed border-indigo-300 rounded-xl cursor-pointer bg-indigo-50 hover:bg-indigo-100 transition">
